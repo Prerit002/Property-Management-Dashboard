@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Customer</title>
+<head>
+    <title>Add Customer</title>
+    <style>
+        input:focus, select:focus {
+            outline: 2px solid #2563eb;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px #dbeafe;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.35);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: #fff;
+            padding: 32px 28px;
+            border-radius: 14px;
+            box-shadow: 0 4px 24px #2563eb33;
+            text-align: center;
+            min-width: 320px;
+        }
+        .modal-btn {
+            margin: 18px 12px 0 12px;
+            padding: 10px 32px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            font-size: 1.1em;
+            cursor: pointer;
+            background: #2563eb;
+            color: #fff;
+        }
+    </style>
+
+<body style="background:#f4f6fb; font-family:'Segoe UI',Arial,sans-serif;">
+    <div id="mobileModal" class="modal">
+        <div class="modal-content">
+            <div style="font-size:1.2em; font-weight:500; color:#2563eb; margin-bottom:10px;">Mobile number is invalid! Please enter a 10-digit number.</div>
+            <button class="modal-btn" onclick="closeMobileModal()">OK</button>
+        </div>
+    </div>
+    <div style="max-width:520px; margin:50px auto; background:#fff; padding:38px 32px 32px 32px; border-radius:18px; box-shadow:0 6px 32px #dbeafe;">
+        <div style="text-align:center; margin-bottom:24px;">
+            <svg width="44" height="44" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2563eb"/><path d="M7 17v-2a4 4 0 0 1 8 0v2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="9" r="2" fill="#fff"/></svg>
+            <h2 style="color:#2563eb; margin:10px 0 0 0; font-size:2em; font-weight:600;">Add New Record</h2>
+        </div>
+    <form method="post" id="customerForm">
+            <div style="margin-bottom:18px;">
+                <label style="font-weight:500; color:#2563eb;">Name</label>
+                <input type="text" name="name" required style="width:100%; padding:10px; border-radius:6px; border:1px solid #dbeafe; background:#f1f5f9; font-size:1em;">
+            </div>
+            <div style="margin-bottom:18px;">
+                <label style="font-weight:500; color:#2563eb;">Mobile No.</label>
+                <input type="text" name="mobile" style="width:100%; padding:10px; border-radius:6px; border:1px solid #dbeafe; background:#f1f5f9; font-size:1em;">
+            </div>
+            <div style="margin-bottom:18px; display:flex; gap:40px; align-items:flex-end;">
+                <div style="flex:1; display:flex; flex-direction:column;">
+                    <label style="font-weight:500; color:#2563eb; margin-bottom:7px;">Land Rate (₹ per sq ft)</label>
+                    <input type="number" name="land_rate" id="land_rate" required style="width:100%; padding:12px; border-radius:8px; border:1.5px solid #2563eb; background:#f1f5f9; font-size:1.08em;" oninput="updateTotalPrice()" onchange="updateTotalPrice()">
+                </div>
+                <div style="flex:1; display:flex; flex-direction:column;">
+                    <label style="font-weight:500; color:#2563eb; margin-bottom:7px;">Land Area (sq ft)</label>
+                    <input type="number" name="land_area" id="land_area" required style="width:100%; padding:12px; border-radius:8px; border:1.5px solid #2563eb; background:#f1f5f9; font-size:1.08em;" oninput="updateTotalPrice()" onchange="updateTotalPrice()">
+                </div>
+            </div>
+            <script>
+                // Inputs now call updateTotalPrice directly via oninput/onchange
+                window.addEventListener('DOMContentLoaded', updateTotalPrice);
+            </script>
+            <div style="margin-bottom:18px;">
+                <label style="font-weight:500; color:#2563eb;">Total Price (₹)</label>
+                <input type="text" id="price" name="price" readonly style="width:100%; padding:10px; border-radius:6px; border:1px solid #dbeafe; background:#e0eafc; font-size:1em;">
+            </div>
+            <div style="margin-bottom:18px;">
+                <label style="font-weight:500; color:#2563eb;">Payment Option</label>
+                <select name="payment_option" id="payment_option" required style="width:100%; padding:10px; border-radius:6px; border:1px solid #dbeafe; background:#f1f5f9; font-size:1em;" onchange="toggleEmiFields()">
+                    <option value="full">Full Payment</option>
+                    <option value="emi">EMI</option>
+                </select>
+            </div>
+            <div id="emiFields" style="display:none; margin-bottom:18px; background:#f1f5f9; padding:15px; border-radius:10px; border:1px solid #dbeafe;">
+                <!-- Interest Rate field removed -->
+                <label style="font-weight:500; color:#2563eb;">Total Months</label>
+                <input type="number" name="months" id="months" style="width:95%; padding:10px; border-radius:6px; border:1px solid #dbeafe; background:#fff; margin-bottom:10px; font-size:1em;" oninput="calculateEMI()">
+                <label style="font-weight:500; color:#2563eb;">Down Payment (₹)</label>
+                <input type="number" name="down_payment" id="down_payment" style="width:95%; padding:10px; border-radius:6px; border:1px solid #dbeafe; background:#fff; font-size:1em;" oninput="calculateEMI()">
+                <div id="emiResult" style="margin-top:15px; color:#2563eb; font-weight:600; font-size:1.1em;"></div>
+            </div>
+            <input type="submit" value="Add" style="width:100%; background:#2563eb; color:#fff; border:none; padding:12px; border-radius:6px; font-weight:600; cursor:pointer; font-size:1.1em; box-shadow:0 2px 8px #dbeafe;">
+        </form>
+        <br>
+        <a href="{{ url_for('dashboard') }}" style="display:inline-block; background:#2563eb; color:#fff; padding:12px 28px; border-radius:8px; text-decoration:none; font-weight:600; text-align:center; font-size:1.1em; box-shadow:0 2px 8px #dbeafe;">Back to Dashboard</a>
+    </div>
+    <script>
+        function toggleEmiFields() {
+            const paymentOption = document.getElementById('payment_option').value;
+            const emiFields = document.getElementById('emiFields');
+            emiFields.style.display = paymentOption === 'emi' ? 'block' : 'none';
+        }
+
+        function updateTotalPrice() {
+            const rate = parseFloat(document.getElementById('land_rate').value) || 0;
+            const area = parseFloat(document.getElementById('land_area').value) || 0;
+            const total = Math.floor(rate * area);
+            document.getElementById('price').value = total > 0 ? total : '';
+        }
+
+        function calculateEMI() {
+            // EMI calculation logic here
+        }
+    </script>
+</body>
+</html>

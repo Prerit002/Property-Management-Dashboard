@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <style>
+        /* Custom Payment Popup input focus style */
+        .modal-content input:focus {
+            outline: 2px solid #2563eb;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px #dbeafe;
+        }
+        body {
+            background: #f4f6fb;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            width: 100vw; /* Set the body width to the full viewport width */
+            height: 100vh; /* Set the body height to the full viewport height */
+            overflow: hidden; /* Remove the scrollbar from the main page */
+        }
+
+        .container {
+            width: 100vw; /* Make the container span the full width of the screen */
+            min-height: 100vh; /* Ensure the container covers at least the full height of the screen */
+            background: #fff;
+            border-radius: 0; /* Remove border radius for full-screen effect */
+            box-shadow: none; /* Remove shadow for a flat design */
+            margin: 0; /* Remove any margin */
+            padding: 0; /* Remove any padding */
+        }
+
+        h3 {
+            color: #2563eb;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+
+        .dashboard-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .dashboard-table th {
+            background: #2563eb;
+            color: #fff;
+            padding: 14px 10px;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+
+        .dashboard-table td {
+            padding: 14px 10px;
+            text-align: left;
+        }
+
+        .table-container {
+            max-height: 650px; /* Increased the height for better visibility */
+            overflow-y: auto; /* Enable vertical scrolling */
+            border: 1px solid #ddd; /* Optional: Add a border around the container */
+        }
+
+        table.dashboard-table tr {
+            transition: background 0.2s;
+            border-bottom: 1px solid #e0eafc;
+        }
+
+        table.dashboard-table tr.data-row:hover {
+            background: #e0eafc !important;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 9998;
+            display: none;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100vw;
+            height: 100vh;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: #fff;
+            padding: 32px 28px;
+            border-radius: 14px;
+            box-shadow: 0 4px 24px #2563eb33;
+            text-align: center;
+            min-width: 320px;
+        }
+
+        .modal-btn {
+            margin: 8px 4px 8px 4px;
+            padding: 6px 24px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            font-size: 1.1em;
+            cursor: pointer;
+        }
+
+        .modal-btn.confirm {
+            background: #2563eb;
+            color: #fff;
+        }
+
+        .modal-btn.cancel {
+            background: #e0eafc;
+            color: #2563eb;
+        }
+
+        /* Sticky header styles */
+        .sticky-header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: #2563eb;
+            color: #fff;
+            padding: 28px 20px 22px 20px;
+            box-shadow: 0 2px 12px #dbeafe;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sticky-header h2 {
+            margin: 0;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .sticky-header a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1.1em;
+            background: #1e40af;
+            padding: 8px 22px;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px #1e40af33;
+            transition: background 0.2s;
+        }
+
+        .table-wrapper {
+            padding: 25px;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .dashboard-box {
+            width: 100vw; /* Make the box span the full width of the screen */
+            height: 100vh; /* Make the box span the full height of the screen */
+            padding: 20px;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin: 0; /* Remove any margin */
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Removed static modal overlay and paymentModal. Only dynamic modals will be used. -->
+    <div style="background:#2563eb; color:#fff; padding:28px 20px 22px 20px; box-shadow:0 2px 12px #dbeafe; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:10;">
+        <h2 style="margin:0; letter-spacing:1px; font-weight:600;">Welcome, Admin!</h2>
+        <div>
+            <a href="{{ url_for('add_customer') }}" style="display:inline-block; background:#1e40af; color:#fff; padding:8px 22px; border-radius:6px; text-decoration:none; font-weight:600; font-size:1.1em; box-shadow:0 2px 8px #1e40af33; margin-right:10px;">Add New Record</a>
+            <a href="{{ url_for('logout') }}" style="color:#fff; text-decoration:none; font-weight:500; font-size:1.1em; background:#1e40af; padding:8px 22px; border-radius:6px; box-shadow:0 2px 8px #1e40af33; transition:background 0.2s;">Logout</a>
+        </div>
+    </div>
+    <div class="container">
+        
+        <div class="table-wrapper">
+            <div class="table-container">
+                <table class="dashboard-table">
+                    <thead>
+                        <tr>
+                            <th style="padding:12px 8px; white-space:nowrap; width:200px;">Name</th>
+                            <th style="padding:12px 8px;">Mobile</th>
+                            <th style="padding:12px 8px;">Land Area</th>
+                            <th style="padding:12px 8px;">Total Price (₹)</th>
+                            <th style="padding:12px 8px;">Payment Type</th>
+                            <th style="padding:12px 8px;">Down Payment (₹)</th>
+                            <th style="padding:12px 8px;">No. of Months</th>
+                            <th style="padding:12px 8px;">EMI Per Month (₹)</th>
+                            <th style="padding:12px 8px;">Remaining Months</th>
+                            <th style="padding:12px 8px;">Total Remaining Amount (₹)</th>
+                            <th style="padding:12px 8px;">Payment Received (₹)</th>
+                            <th style="padding:12px 8px;">Payment</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for customer in customers %}
+                        {% if loop.index0 % 2 == 0 %}
+                        <tr class="data-row" style="background:#f1f5f9;">
+                        {% else %}
+                        <tr class="data-row" style="background:#e0eafc;">
+                        {% endif %}
+                            <td style="padding:10px 8px;"><a href="{{ url_for('customer_detail', id=customer.id) }}" style="color:#2563eb; text-decoration:none; font-weight:600;">{{ customer.name }}</a></td>
+                            <td style="padding:10px 8px;">{{ customer.mobile }}</td>
+                            <td style="padding:10px 8px;">{{ customer.land_area }}</td>
+                            <td style="padding:10px 8px;">₹{{ customer.price }}</td>
+                            <td style="padding:10px 8px;">{{ customer.payment_option|capitalize }}</td>
+                            <td style="padding:10px 8px;">{% if customer.emi_details %}₹{{ customer.emi_details.down_payment }}{% else %}-{% endif %}</td>
+                            <td style="padding:10px 8px;">{% if customer.emi_details %}{{ customer.emi_details.months }}{% else %}-{% endif %}</td>
+                            <td style="padding:10px 8px;">{% if customer.emi_details %}₹{{ customer.emi_details.emi }}{% else %}-{% endif %}</td>
+                            <td style="font-weight:bold; color:#ef4444; padding:10px 8px;">{% if customer.months_remaining > 0 %}{{ customer.months_remaining }}{% else %}-{% endif %}</td>
+                            <td id="remaining-amount-{{ customer.id }}" style="font-weight:bold; color:#f59e42; padding:10px 8px;">₹{{ (customer.price - customer.payment_received)|int if customer.payment_received < customer.price else 0 }}</td>
+                            <td style="font-weight:bold; color:#22c55e; padding:10px 8px;">₹{{ customer.payment_received|int }}</td>
+                            <td style="padding:10px 8px;">
+                                {% if (customer.price - customer.payment_received)|int > 0 %}
+                                <button onclick="openPaymentModal('{{ customer.id }}')" style="background:#2563eb; color:#fff; border:none; padding:7px 18px; border-radius:6px; font-weight:500; cursor:pointer; font-size:1em; box-shadow:0 2px 8px #dbeafe;">Make Payment</button>
+                                {% endif %}
+                            </td>
+
+                            <div id="paymentModal-{{ customer.id }}" class="modal" style="display:none;">
+                                <div class="modal-content" style="position:relative;">
+                                    <button type="button" onclick="closePaymentModal('{{ customer.id }}')" style="position:absolute; top:10px; right:14px; background:none; border:none; font-size:1.5em; color:#2563eb; cursor:pointer;">&times;</button>
+                                    <h3 style="color:#2563eb;">Choose Payment Option</h3>
+                                    <div style="display:flex; flex-direction:column; gap:16px; align-items:center; margin-top:18px;">
+                                        <form method="post" action="/pay_emi" onsubmit="return openPaymentPopup(this, 'You are about to pay an EMI of ₹{{ customer.emi }}. Do you want to proceed?')" style="width:100%;">
+                                            <input type="hidden" name="customer_index" value="{{ loop.index0 }}">
+                                            <button type="submit" class="modal-btn confirm" style="width:100%;" onclick="closeAllPaymentModals()">Pay EMI</button>
+                                        </form>
+                                        <form method="post" action="/pay_full_emi" onsubmit="return openPaymentPopup(this, 'You are about to pay the full remaining amount of ₹{{ customer.emi_remaining }}. Do you want to proceed?')" style="width:100%;">
+                                            <input type="hidden" name="customer_index" value="{{ loop.index0 }}">
+                                            <button type="submit" class="modal-btn confirm" style="width:100%;" onclick="closeAllPaymentModals()">Pay Full Remaining</button>
+                                        </form>
+                                        <button type="button" class="modal-btn confirm" style="width:100%;" onclick="closeAllPaymentModals(); openCustomPaymentPopup('{{ customer.id }}')">Custom Payment</button>
+                                    </div>
+<script>
+function closeAllPaymentModals() {
+    document.querySelectorAll('.modal').forEach(function(modal) {
+        modal.style.display = 'none';
+    });
+    document.querySelectorAll('.modal-overlay').forEach(function(overlay) {
+        overlay.style.display = 'none';
+    });
+}
+
+function openCustomPaymentPopup(customerId) {
+    closeAllPaymentModals();
+    // Create modal overlay
+    let overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.style.display = 'block';
+    overlay.id = 'customPaymentOverlay';
+
+    // Create modal
+    let modal = document.createElement('div');
+    modal.className = 'modal';
+    modal.style.display = 'flex';
+    modal.style.justifyContent = 'center';
+    modal.style.alignItems = 'center';
+    modal.id = 'customPaymentModal';
+
+    // Modal content
+    modal.innerHTML = `
+        <div class="modal-content" style="min-width:320px; text-align:center;">
+            <h3 style="color:#2563eb;">Custom Payment</h3>
+            <input type="number" id="customAmountInput${customerId}" placeholder="Enter amount" required style="width:80%; padding:10px; margin-bottom:20px; border:1px solid #ccc; border-radius:5px;">
+            <br>
+            <button class="modal-btn confirm" style="margin-right:10px;" onclick="submitCustomPayment('${customerId}')">Confirm</button>
+            <button class="modal-btn cancel" onclick="closeCustomPaymentModal()">Cancel</button>
+        </div>
+    `;
+
+    document.body.appendChild(overlay);
+    document.body.appendChild(modal);
+}
+
+function closeCustomPaymentModal() {
+    let modal = document.getElementById('customPaymentModal');
+    let overlay = document.getElementById('customPaymentOverlay');
+    if (modal) modal.remove();
+    if (overlay) overlay.remove();
+}
+
+function submitCustomPayment(customerId) {
+    let amtInput = document.getElementById(`customAmountInput${customerId}`);
+    let amount = amtInput.value;
+    if (!amount || isNaN(amount) || amount <= 0) return;
+    // Send AJAX request to backend
+    fetch('/custom_payment', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: `customer_id=${customerId}&amount=${amount}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            let remainingCell = document.getElementById(`remaining-amount-${customerId}`);
+            if (remainingCell) {
+                // Show remaining amount as integer, no decimal
+                let remainingInt = Math.floor(data.remaining);
+                remainingCell.textContent = `₹${remainingInt}`;
+            }
+            closeCustomPaymentModal();
+            // Removed success alert popup
+        } else {
+            alert('Custom payment failed: ' + (data.error || 'Unknown error'));
+        }
+    })
+    .catch(() => {
+        alert('Custom payment failed!');
+        closeCustomPaymentModal();
+    });
+}
+                            </script>
+                                </div>
+                            </div>
+
+                            <!-- Removed static paymentPopup, confirmationPopup, and customPaymentPopup. Only dynamic modals will be used. -->
+
+                            <script>
+                                let activeForm = null;
+
+                                function openPaymentModal(customerId) {
+                                    document.getElementById(`paymentModal-${customerId}`).style.display = 'flex';
+                                }
+
+                                function closePaymentModal(customerId) {
+                                    document.getElementById(`paymentModal-${customerId}`).style.display = 'none';
+                                }
+
+                                function openPaymentPopup(form, message) {
+                                    event.preventDefault();
+                                    // Remove decimal part from amount in message
+                                    message = message.replace(/₹(\d+)(\.\d+)?/g, function(match, p1) { return '₹' + p1; });
+                                    const confirmationModal = document.createElement('div');
+                                    confirmationModal.className = 'modal';
+                                    confirmationModal.style.display = 'flex';
+                                    confirmationModal.innerHTML = `
+                                        <div class="modal-content" style="min-width:320px; text-align:center;">
+                                            <h3 style="color:#2563eb;">Confirm Payment</h3>
+                                            <p style="margin: 20px 0; font-size: 1.1em; color: #333;">${message}</p>
+                                            <button class="modal-btn confirm" style="margin-right:10px;" id="confirmPayBtn">Confirm</button>
+                                            <button class="modal-btn cancel" onclick="this.parentElement.parentElement.remove()">Cancel</button>
+                                        </div>
+                                    `;
+                                    document.body.appendChild(confirmationModal);
+                                    document.getElementById('confirmPayBtn').onclick = function() {
+                                        form.submit();
+                                        confirmationModal.remove();
+                                    };
+                                    return false;
+                                }
+
+                                function closePaymentPopup() {
+                                    document.getElementById('paymentPopup').style.display = 'none';
+                                }
+
+                                function openConfirmationPopup(type, amount) {
+                                    closePaymentPopup(); // Ensure Make Payment modal closes
+                                    const message = `You are about to pay ${type} payment of ₹${amount}. Do you want to proceed?`;
+                                    document.getElementById('confirmationMessage').innerText = message;
+                                    document.getElementById('confirmationPopup').style.display = 'flex';
+                                }
+
+                                function closeConfirmationPopup() {
+                                    document.getElementById('confirmationPopup').style.display = 'none';
+                                }
+
+                                // Removed static openCustomPaymentPopup and closeCustomPaymentPopup for static modal. Only dynamic modal code below will be used.
+
+                                function submitPaymentForm() {
+                                    if (activeForm) {
+                                        closeConfirmationPopup(); // Ensure popup closes before submitting
+                                        activeForm.submit();
+                                    }
+                                }
+
+                                // Removed global event listeners for static modals. Dynamic modals handle their own close logic.
+
+// Dynamic modal and AJAX code for custom payment
+function openCustomPaymentPopup(customerId) {
+    let oldModal = document.getElementById('customPaymentModal');
+    let oldOverlay = document.getElementById('customPaymentOverlay');
+    if (oldModal) oldModal.remove();
+    if (oldOverlay) oldOverlay.remove();
+
+    let overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.id = 'customPaymentOverlay';
+    overlay.style.display = 'flex';
+
+    let modal = document.createElement('div');
+    modal.className = 'modal';
+    modal.id = 'customPaymentModal';
+    modal.style.display = 'flex';
+    modal.style.flexDirection = 'column';
+    modal.style.alignItems = 'center';
+    modal.innerHTML = `
+        <div class="modal-content" style="min-width:320px; text-align:center;">
+            <h3 style="color:#2563eb;">Custom Payment</h3>
+            <input type="number" id="customAmountInput${customerId}" placeholder="Enter amount" required style="width:80%; padding:10px; margin-bottom:20px; border:1px solid #ccc; border-radius:5px;">
+            <br>
+            <button class="modal-btn confirm" style="margin-right:10px;" onclick="submitCustomPayment('${customerId}')">Confirm</button>
+            <button class="modal-btn cancel" onclick="closeCustomPaymentModal()">Cancel</button>
+        </div>
+    `;
+    document.body.appendChild(overlay);
+    document.body.appendChild(modal);
+}
+
+function closeCustomPaymentModal() {
+    let modal = document.getElementById('customPaymentModal');
+    let overlay = document.getElementById('customPaymentOverlay');
+    if (modal) modal.remove();
+    if (overlay) overlay.remove();
+}
+
+function submitCustomPayment(customerId) {
+    let amtInput = document.getElementById(`customAmountInput${customerId}`);
+    let amount = amtInput.value;
+    if (!amount || isNaN(amount) || amount <= 0) return;
+    fetch('/custom_payment', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: `customer_id=${customerId}&amount=${amount}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            let remainingCell = document.getElementById(`remaining-amount-${customerId}`);
+            if (remainingCell) {
+                remainingCell.textContent = `₹${data.remaining}`;
+            }
+            closeCustomPaymentModal();
+            alert('Custom payment successful!');
+        } else {
+            alert('Custom payment failed: ' + (data.error || 'Unknown error'));
+        }
+    })
+    .catch(() => {
+        alert('Custom payment failed!');
+        closeCustomPaymentModal();
+    });
+}
+                            </script>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <br>
+    </div>
+</body>
+</html>
